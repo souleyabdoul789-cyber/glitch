@@ -17,6 +17,12 @@ services:
           property: connectionString
       - key: GHOST_PANEL_ENCRYPTION_KEY
         generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GHOST_MAX_LOCKERS
+        value: "100"
       - key: GHOST_MAX_ACTIVE_CONNECTIONS
         value: "100"
       - key: GHOST_CHANNEL_URL
