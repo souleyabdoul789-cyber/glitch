@@ -11,7 +11,7 @@
     "check": "node --check server.mjs"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "7.0.0-rc.10",
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
     "express": "^4.22.1",
     "pg": "^8.16.3",
     "qrcode": "^1.5.4",
