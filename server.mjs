@@ -9,7 +9,8 @@ import makeWASocket, { initAuthCreds, BufferJSON, proto, fetchLatestBaileysVersi
 
 const { Pool } = pg;
 const PORT = Number(process.env.PORT || 10000);
-const MAX_LOCKERS = Math.max(1, Math.min(100, Number(process.env.GHOST_MAX_LOCKERS || 100)));\nconst MAX_ACTIVE = Math.max(1, Math.min(MAX_LOCKERS, Number(process.env.GHOST_MAX_ACTIVE_CONNECTIONS || MAX_LOCKERS)));
+const MAX_LOCKERS = Math.max(1, Math.min(100, Number(process.env.GHOST_MAX_LOCKERS || 100)));
+const MAX_ACTIVE = Math.max(1, Math.min(MAX_LOCKERS, Number(process.env.GHOST_MAX_ACTIVE_CONNECTIONS || MAX_LOCKERS)));
 const CHANNEL_URL = process.env.GHOST_CHANNEL_URL || 'https://whatsapp.com/channel/0029VbEPYDZ8F2pNkuZCaC00';
 if (!process.env.DATABASE_URL || !process.env.GHOST_PANEL_ENCRYPTION_KEY) throw new Error('Missing required Render environment variables.');
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 15, idleTimeoutMillis: 10000, connectionTimeoutMillis: 15000, application_name: 'ghost-whatsapp-cloud' });
@@ -17,7 +18,9 @@ await pool.query(
 "CREATE TABLE IF NOT EXISTS ghost_users(id UUID PRIMARY KEY,email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,created_at TIMESTAMPTZ DEFAULT NOW());" +
 "CREATE TABLE IF NOT EXISTS ghost_sessions(token_hash TEXT PRIMARY KEY,user_id UUID REFERENCES ghost_users(id) ON DELETE CASCADE,csrf TEXT NOT NULL,expires_at TIMESTAMPTZ NOT NULL);" +
 "CREATE TABLE IF NOT EXISTS ghost_instances(id UUID PRIMARY KEY,user_id UUID REFERENCES ghost_users(id) ON DELETE CASCADE,name TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'stopped',phone TEXT NOT NULL DEFAULT '',settings JSONB NOT NULL,created_at TIMESTAMPTZ DEFAULT NOW(),updated_at TIMESTAMPTZ DEFAULT NOW());" +
-"ALTER TABLE ghost_instances ADD COLUMN IF NOT EXISTS device_hash TEXT;" +\n"CREATE UNIQUE INDEX IF NOT EXISTS ghost_instances_device_idx ON ghost_instances(device_hash) WHERE device_hash IS NOT NULL;" +\n"CREATE INDEX IF NOT EXISTS ghost_instances_user_idx ON ghost_instances(user_id);" +
+"ALTER TABLE ghost_instances ADD COLUMN IF NOT EXISTS device_hash TEXT;" +
+"CREATE UNIQUE INDEX IF NOT EXISTS ghost_instances_device_idx ON ghost_instances(device_hash) WHERE device_hash IS NOT NULL;" +
+"CREATE INDEX IF NOT EXISTS ghost_instances_user_idx ON ghost_instances(user_id);" +
 "CREATE INDEX IF NOT EXISTS ghost_instances_status_idx ON ghost_instances(status);" +
 "CREATE TABLE IF NOT EXISTS ghost_baileys_auth(tenant_id UUID NOT NULL,key_type TEXT NOT NULL,key_id TEXT NOT NULL,value JSONB NOT NULL,updated_at TIMESTAMPTZ DEFAULT NOW(),PRIMARY KEY(tenant_id,key_type,key_id));" +
 "CREATE TABLE IF NOT EXISTS ghost_memory(id BIGSERIAL PRIMARY KEY,instance_id UUID REFERENCES ghost_instances(id) ON DELETE CASCADE,sender_id TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('user','assistant')),content TEXT NOT NULL,created_at TIMESTAMPTZ DEFAULT NOW());" +
